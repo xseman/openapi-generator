@@ -29,7 +29,7 @@ e2e-update:
 
 ## cover: Run tests with coverage
 cover:
-	go test -v -race -coverprofile=coverage.out -covermode=atomic ./...
+	go test -v -race -coverpkg=./... -coverprofile=coverage.out -covermode=atomic ./...
 	go tool cover -func=coverage.out
 
 ## cover-html: Generate HTML coverage report
