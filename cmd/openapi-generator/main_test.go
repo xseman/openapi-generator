@@ -1,9 +1,13 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/xseman/openapi-generator/internal/gen"
+	"github.com/xseman/openapi-generator/skills"
 )
 
 func TestFormatValidationReport(t *testing.T) {
@@ -59,6 +63,54 @@ func TestFormatValidationReport(t *testing.T) {
 
 			if ok != tt.wantOK {
 				t.Errorf("ok = %v, want %v", ok, tt.wantOK)
+			}
+		})
+	}
+}
+
+func TestInstallSkill(t *testing.T) {
+	tests := []struct {
+		name   string
+		claude bool
+		want   []string
+	}{
+		{
+			name: "agents only",
+			want: []string{".agents"},
+		},
+		{
+			name:   "claude code too",
+			claude: true,
+			want:   []string{".agents", ".claude"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			home := t.TempDir()
+			if tt.claude {
+				if err := os.Mkdir(filepath.Join(home, ".claude"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			if err := installSkill(home); err != nil {
+				t.Fatal(err)
+			}
+
+			for _, root := range []string{".agents", ".claude"} {
+				path := filepath.Join(home, root, "skills", "openapi-generator", "SKILL.md")
+				got, err := os.ReadFile(path)
+				wanted := slices.Contains(tt.want, root)
+
+				switch {
+				case wanted && err != nil:
+					t.Errorf("%s: %v", root, err)
+				case wanted && string(got) != skills.Guide:
+					t.Errorf("%s: SKILL.md differs from the embedded guide", root)
+				case !wanted && err == nil:
+					t.Errorf("%s: installed without being asked", root)
+				}
 			}
 		})
 	}

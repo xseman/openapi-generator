@@ -13,6 +13,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/xseman/openapi-generator/internal/gen"
 	"github.com/xseman/openapi-generator/internal/update"
+	"github.com/xseman/openapi-generator/skills"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -30,7 +31,10 @@ var rootCmd = &cobra.Command{
 It generates TypeScript Fetch API clients from OpenAPI 3.x specifications.
 
 This tool is compatible with the Java-based openapi-generator and uses
-the same Mustache templates for code generation.`,
+the same Mustache templates for code generation.
+
+Driving openapi-generator from an agent: "openapi-generator skill" prints the
+guide to doing it well. Read it before the first generate.`,
 	Version: update.Version,
 }
 
@@ -79,6 +83,8 @@ func init() {
 	rootCmd.AddCommand(configHelpCmd)
 	rootCmd.AddCommand(versionCmd)
 	rootCmd.AddCommand(updateCmd)
+	rootCmd.AddCommand(skillCmd)
+	skillCmd.AddCommand(skillInstallCmd)
 
 	// Generate command flags
 	generateCmd.Flags().StringVarP(&inputSpec, "input-spec", "i", "", "OpenAPI spec file")
@@ -177,6 +183,58 @@ func runUpdate(cmd *cobra.Command, _ []string) error {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Printf("installed openapi-generator %s, it runs from the next start\n", rel.Version)
+
+	return nil
+}
+
+var skillCmd = &cobra.Command{
+	Use:   "skill",
+	Short: "Print the guide to driving openapi-generator from an agent",
+	Long: `Print SKILL.md, the guide an agent reads before it generates a client: how
+to generate and typecheck one, and how to report a generator bug.`,
+	Run: func(_ *cobra.Command, _ []string) {
+		fmt.Print(skills.Guide)
+	},
+}
+
+var skillInstallCmd = &cobra.Command{
+	Use:   "install",
+	Short: "Install the agent skill for this user",
+	Long: `Write SKILL.md to ~/.agents/skills/openapi-generator and, when Claude Code
+is installed, to ~/.claude/skills/openapi-generator. Run it again after an
+update to refresh them.`,
+	SilenceUsage: true,
+	RunE: func(_ *cobra.Command, _ []string) error {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return err
+		}
+
+		return installSkill(home)
+	},
+}
+
+// installSkill writes the skill under home: to .agents/skills, which most
+// agents read, and to .claude/skills when home has a .claude directory.
+func installSkill(home string) error {
+	roots := []string{".agents"}
+	if _, err := os.Stat(filepath.Join(home, ".claude")); err == nil {
+		roots = append(roots, ".claude")
+	}
+
+	for _, root := range roots {
+		dir := filepath.Join(home, root, "skills", "openapi-generator")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+
+		path := filepath.Join(dir, "SKILL.md")
+		if err := os.WriteFile(path, []byte(skills.Guide), 0o644); err != nil {
+			return err
+		}
+
+		fmt.Println("installed " + path)
+	}
 
 	return nil
 }

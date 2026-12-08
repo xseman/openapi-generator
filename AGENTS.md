@@ -29,7 +29,7 @@ go.yaml.in/yaml/v3. No cgo.
 
 | Path                            | Contents                                                                    |
 | ------------------------------- | --------------------------------------------------------------------------- |
-| `cmd/openapi-generator`         | cobra CLI: `generate`, `validate`, `list`, `config-help`, `version`, `update` |
+| `cmd/openapi-generator`         | the cobra CLI; `openapi-generator --help` lists its commands                |
 | `internal/parser`               | kin-openapi document → `codegen` structs: models, operations, parameters    |
 | `internal/codegen`              | the `Codegen*` structs templates render; fields mirror the Java originals   |
 | `internal/gen`                  | the pipeline: load spec → parse → render models, apis, supporting files     |
@@ -39,6 +39,7 @@ go.yaml.in/yaml/v3. No cgo.
 | `internal/config`               | generator options and their config-file keys                                |
 | `internal/update`               | release check, verified download, self-update                               |
 | `templates/`                    | the `.mustache` files, embedded by `templates/embed.go`                     |
+| `skills/`                       | the agent skill `openapi-generator skill` prints, embedded by `embed.go`    |
 | `samples/`                      | configs and generated output kept as examples                               |
 
 ## Conventions
@@ -61,7 +62,8 @@ go.yaml.in/yaml/v3. No cgo.
   `internal/parser` has the most. A parser for a spec fragment gets a case for
   the fragment, not a full petstore.
 - A change in behaviour updates `README.md`, or the generator's
-  `templates/<generator>/README.md` for one of its options.
+  `templates/<generator>/README.md` for one of its options, and
+  `skills/openapi-generator/SKILL.md` when it changes a step written there.
 - `make lint` must stay clean. Never silence a linter to get there: fix the
   code, or write `//nolint:<linter> // <reason>` — `nolintlint` rejects a
   directive without both. A deliberately dropped error reads `_ = f()`, with a

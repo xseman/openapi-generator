@@ -76,6 +76,15 @@ Validate a spec without generating code (exits with status 1 on errors;
 openapi-generator validate -i openapi.yaml --recommend
 ```
 
+### Agents
+
+`openapi-generator skill` prints a skill for coding agents: how to generate
+and typecheck a client, and how to report a generator bug. When a client
+generated from a valid spec fails its typecheck, the agent reduces the spec to
+a minimal reproduction and files it as an issue here with `gh`.
+`openapi-generator skill install` saves the skill to `~/.agents/skills` and,
+with Claude Code installed, `~/.claude/skills`; run it again after `update`.
+
 ## CLI Options
 
 ### `generate`
