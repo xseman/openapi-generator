@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -296,8 +297,8 @@ func (p *Parser) markSchemasInPathItem(pathItem *openapi3.PathItem, usedSchemas 
 			}
 		}
 
-		// Mark schemas in parameters
-		for _, param := range op.Parameters {
+		// Mark schemas in parameters, the path item's included
+		for _, param := range slices.Concat(pathItem.Parameters, op.Parameters) {
 			if param != nil && param.Value != nil && param.Value.Schema != nil {
 				p.markSchemaAsUsed(param.Value.Schema, usedSchemas)
 			}

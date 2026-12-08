@@ -102,3 +102,30 @@ func paramTypes(params []*codegen.CodegenParameter) string {
 
 	return strings.Join(names, ",")
 }
+
+// TestPathItemParameterSchemaUsed counts a schema that only a path item
+// parameter refers to as used, so validate does not report it unused.
+func TestPathItemParameterSchemaUsed(t *testing.T) {
+	p := NewParser()
+	if err := p.LoadFromData([]byte(`openapi: 3.0.3
+info: {title: t, version: "1"}
+paths:
+  /items:
+    parameters:
+      - {name: color, in: query, schema: {$ref: "#/components/schemas/Color"}}
+    get:
+      operationId: listItems
+      responses: {"204": {description: ok}}
+components:
+  schemas:
+    Color: {type: string, enum: [red, blue]}
+`)); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, warning := range p.ValidationWarnings {
+		if strings.Contains(warning, "Color") {
+			t.Errorf("warning %q, want none for Color", warning)
+		}
+	}
+}
