@@ -568,7 +568,7 @@ func (g *FetchGenerator) paramValue(to *converter, param *codegen.CodegenParamet
 
 	// A query object not in deepObject style: exploded form spreads its
 	// properties as parameters, else it is one of key,value pairs.
-	if param.IsQueryParam && !param.IsDeepObject && isObject(param) {
+	if param.IsQueryParam && !param.QueryIsJsonMimeType && !param.IsDeepObject && isObject(param) {
 		param.VendorExtensions["x-ts-spread"] = param.IsExplode
 		param.VendorExtensions["x-ts-styled"] = !param.IsExplode
 	}

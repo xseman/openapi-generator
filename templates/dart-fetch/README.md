@@ -127,9 +127,11 @@ and left out when null.
 
 Path, query, header, cookie and url-encoded form parameters are written in
 their OpenAPI `style` and `explode` (matrix, label, spaceDelimited,
-pipeDelimited, deepObject). A `multipart/form-data` body sends an
-`UploadFile` as a file part, an object as a JSON part; a form with a file
-goes as multipart whatever the spec declares.
+pipeDelimited, deepObject); a query or header parameter of JSON content
+as its JSON, a header with everything past ASCII as `\uXXXX`. A
+`multipart/form-data` body sends an `UploadFile` as a file part, an object
+as a JSON part; a form with a file goes as multipart whatever the spec
+declares.
 
 A `Configuration` sends through the platform's own sender, picked by a
 conditional import: one `dart:io` `HttpClient` on the VM and Flutter, whose

@@ -967,6 +967,7 @@ func (g *FetchGenerator) paramExtensions(op *codegen.CodegenOperation, ext map[s
 			"quoted":  strconv.Quote(p.BaseName),
 			"style":   paramStyle(p),
 			"explode": p.IsExplode,
+			"json":    p.HeaderIsJsonMimeType,
 		}
 
 		switch {
@@ -1045,9 +1046,11 @@ func isJSONMime(mediaType string) bool {
 }
 
 // paramStyle is a parameter's OpenAPI style with the default of its
-// location filled in.
+// location filled in, json for a query parameter of JSON content.
 func paramStyle(p *codegen.CodegenParameter) string {
 	switch {
+	case p.QueryIsJsonMimeType:
+		return "json"
 	case p.IsDeepObject:
 		return "deepObject"
 	case p.Style != "":

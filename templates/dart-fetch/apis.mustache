@@ -37,7 +37,7 @@ class {{classname}} extends BaseApi {
 
         final $headers = <String, String>{};
 {{#headerParams}}
-        {{#vendorExtensions.x-dart-optional}}if ({{paramName}} != null) {{/vendorExtensions.x-dart-optional}}setHeader($headers, {{{vendorExtensions.x-dart-key}}}, {{{vendorExtensions.x-dart-json}}}, {{vendorExtensions.x-dart-explode}});
+        {{#vendorExtensions.x-dart-optional}}if ({{paramName}} != null) {{/vendorExtensions.x-dart-optional}}{{#headerIsJsonMimeType}}setJsonHeader($headers, {{{vendorExtensions.x-dart-key}}}, {{{vendorExtensions.x-dart-json}}});{{/headerIsJsonMimeType}}{{^headerIsJsonMimeType}}setHeader($headers, {{{vendorExtensions.x-dart-key}}}, {{{vendorExtensions.x-dart-json}}}, {{vendorExtensions.x-dart-explode}});{{/headerIsJsonMimeType}}
 {{/headerParams}}
 {{#cookieParams}}
         {{#vendorExtensions.x-dart-optional}}if ({{paramName}} != null) {{/vendorExtensions.x-dart-optional}}addCookie($headers, {{{vendorExtensions.x-dart-key}}}, {{{vendorExtensions.x-dart-json}}}, {{vendorExtensions.x-dart-explode}});

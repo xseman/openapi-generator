@@ -305,11 +305,14 @@ List<(String, String)> _pairs(Map<dynamic, dynamic> object) =>
 
 /// Adds the parameter [name] holding [value], JSON as an API method wrote
 /// it, to [query] in the OpenAPI [style] (form, spaceDelimited,
-/// pipeDelimited, deepObject).
+/// pipeDelimited, deepObject), or as its JSON for a parameter of JSON
+/// content (json).
 void addQuery(Map<String, List<String>> query, String name, Object? value, String style, bool explode) {
     if (_absent(value)) return;
 
     void add(String key, String text) => query.putIfAbsent(key, () => <String>[]).add(text);
+
+    if (style == 'json') return add(name, jsonEncode(value));
 
     // deepObject spells nested objects and lists out a key at a time:
     // name[a][b]=x, name[list][0]=y; a null leaves its key out.
@@ -383,6 +386,16 @@ String? _headerText(Object? value, bool explode) {
 /// Sets the header [name] of [headers] to [value], unless it is absent.
 void setHeader(Map<String, String> headers, String name, Object? value, bool explode) {
     if (_headerText(value, explode) case final text?) headers[name] = text;
+}
+
+/// Sets the header [name] of JSON content in [headers] to [value] as its
+/// JSON, everything past ASCII escaped as \uXXXX: dart:io takes no other
+/// header text, and a server reads a header's bytes as Latin-1.
+void setJsonHeader(Map<String, String> headers, String name, Object? value) {
+    if (_absent(value)) return;
+
+    final json = jsonEncode(value);
+    headers[name] = json.replaceAllMapped(RegExp(r'[\u007f-\uffff]'), (match) => '\\u${match[0]!.codeUnitAt(0).toRadixString(16).padLeft(4, '0')}');
 }
 
 /// Adds the cookie [name] to the Cookie header of [headers], unless

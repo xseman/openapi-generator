@@ -1,10 +1,12 @@
 spec: ../../specs/feature/parameters-json-content.yaml
-skip:
-  go-fetch: "a JSON-content header goes out in the simple style, city,Zürich"
-  dart-fetch: "a JSON-content header goes out in the simple style, which dart:io refuses past ASCII"
 cases:
   - name: a model in a JSON header, past ASCII escaped
     op: search
     args: { X-Filter: { city: Zürich } }
-    request: { header: { X-Filter: '{"city":"Zürich"}' } }
+    request: { header: { X-Filter: '{"city":"Z\u00fcrich"}' } }
+    response: { status: 204 }
+  - name: a model and a list in JSON query parameters
+    op: search
+    args: { filter: { city: Zürich }, ids: [1, 2] }
+    request: { query: { filter: '{"city":"Zürich"}', ids: "[1,2]" } }
     response: { status: 204 }

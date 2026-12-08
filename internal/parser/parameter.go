@@ -108,9 +108,9 @@ func (p *Parser) parameterToCodegen(param *openapi3.Parameter) *codegen.CodegenP
 		}
 	}
 
-	// A header carrying a model as JSON goes out as JSON.stringify(<Model>ToJSON(v)),
-	// as upstream does since 7.27, instead of String(v) = "[object Object]".
-	cp.JsonHeaderUsesModelSerializer = cp.IsHeaderParam && cp.IsModel && isJSONMimeType(mediaType)
+	// A query or header parameter of JSON content goes out as its JSON.
+	cp.QueryIsJsonMimeType = cp.IsQueryParam && isJSONMimeType(mediaType)
+	cp.HeaderIsJsonMimeType = cp.IsHeaderParam && isJSONMimeType(mediaType)
 
 	// Ensure DataType is never empty - default to "any" if not set
 	if cp.DataType == "" {

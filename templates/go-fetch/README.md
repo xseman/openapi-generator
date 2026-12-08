@@ -118,6 +118,7 @@ for e, err := range events {
 | file in a multipart body                  | `File{Name, Body}`; an `octet-stream` body is `io.Reader`                                                                                                                |
 | other multipart field                     | its own part: a list of scalars a part per item (comma-joined with `explode: false`), an object as JSON                                                                  |
 | urlencoded form field                     | sent as its `encoding` says: form and exploded by default, `deepObject` key by key (`a[b][0]=x`); a form with a file goes as multipart                                   |
+| query or header of JSON content           | sent as its JSON; a header escapes everything past ASCII as `\uXXXX`                                                                                                     |
 
 Not covered: server code, XML, server variables other than their defaults
 (which `BasePath` holds), validation, a discriminator without `oneOf` (the

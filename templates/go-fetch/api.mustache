@@ -159,7 +159,7 @@ func (a *{{classname}}) {{x-go-name}}Request(ctx context.Context{{#x-go-has-para
 {{/x-go-body-multipart}}
 {{#x-go-in-header}}
 
-	if err := setHeader(req, {{{quoted}}}, p.{{field}}, {{explode}}); err != nil {
+	if err := {{#json}}setJSONHeader(req, {{{quoted}}}, p.{{field}}){{/json}}{{^json}}setHeader(req, {{{quoted}}}, p.{{field}}, {{explode}}){{/json}}; err != nil {
 		return nil, err
 	}
 {{/x-go-in-header}}

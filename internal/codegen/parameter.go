@@ -119,9 +119,11 @@ type CodegenParameter struct {
 	HasReadOnly  bool               `json:"hasReadOnly"`
 	ReadOnlyVars []*CodegenProperty `json:"readOnlyVars"`
 
-	// JsonHeaderUsesModelSerializer marks a header whose JSON content is a model,
-	// serialized with its ToJSON (upstream's TypeScript-fetch extension).
-	JsonHeaderUsesModelSerializer bool `json:"jsonHeaderUsesModelSerializer"`
+	// QueryIsJsonMimeType and HeaderIsJsonMimeType mark a query or header
+	// parameter whose content is JSON: its value goes out as JSON, not in a
+	// style.
+	QueryIsJsonMimeType  bool `json:"queryIsJsonMimeType"`
+	HeaderIsJsonMimeType bool `json:"headerIsJsonMimeType"`
 
 	// Vendor extensions
 	VendorExtensions map[string]any `json:"vendorExtensions"`
