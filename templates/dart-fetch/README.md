@@ -48,7 +48,7 @@ try {
 | Method           | Does                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | `xxx`            | sends and decodes the body: JSON, text for a `String`, a `Uint8List` for binary, a `Stream` |
-| `xxxRaw`         | sends; returns the `HttpResponse` of a 2xx status                                           |
+| `xxxRaw`         | sends; returns the `HttpResponse` of a 2xx status, a binary or streamed body unread         |
 | `xxxRequestOpts` | builds the `HttpRequest`, credentials included, without sending it                          |
 
 `accessToken` gets the name of the operation's security scheme (bearer,
@@ -57,9 +57,10 @@ the key's parameter; either may return a `Future`, a token it refreshes
 say. An empty credential is not sent.
 
 Parameters are named arguments, `required` where the spec says so. Each
-method also takes `abortTrigger`, a `Future` that aborts the call when it
-completes, as in `package:http`: the call fails with a
-`RequestAbortedException` and its connection is closed. A deadline is
+method also takes `headers`, sent with that call over the ones it sets
+itself (an `Idempotency-Key`, say), and `abortTrigger`, a `Future` that
+aborts the call when it completes, as in `package:http`: the call fails with
+a `RequestAbortedException` and its connection is closed. A deadline is
 `abortTrigger: Future.delayed(const Duration(seconds: 10))`. A result is
 nullable when it is nullable in the spec or a 2xx status has no body next to
 one that has. A status outside 2xx is an `ApiException` with the body as
@@ -71,7 +72,8 @@ is not one.
 
 A response of JSON Lines is a `Stream` of its items, one of server-sent
 events a `Stream<ServerSentEvent<T>>`; the response stays open until the
-stream is read to its end or cancelled.
+stream is read to its end or cancelled. So does the `HttpResponse.stream`
+that `xxxRaw` of a binary result returns.
 
 ## Types
 
@@ -138,11 +140,13 @@ conditional import: one `dart:io` `HttpClient` on the VM and Flutter, whose
 connections stay open between requests, `fetch` in a browser. Both follow
 redirects as fetch does, up to 20: a 307 or 308 sends the request again,
 body and all, a 303 sends a GET, and another origin gets no `Authorization`
-or `Cookie`. Call `close()` on the configuration when done, or the program
-waits for the connections to idle out. `Configuration(httpSender: ...)`
-replaces the transport, which then honours `HttpRequest.abortTrigger`
-itself, and `Configuration.middleware` runs `pre`, `post` and `onError`
-hooks around it.
+or `Cookie`. In a browser `Configuration(credentials: 'include')` sends the
+browser's cookies to an API on another origin; a Cookie header the client
+sets itself the browser drops. Call `close()` on the configuration when
+done, or the program waits for the connections to idle out.
+`Configuration(httpSender: ...)` replaces the transport, which then honours
+`HttpRequest.abortTrigger` itself, and `Configuration.middleware` runs
+`pre`, `post` and `onError` hooks around it.
 
 ## Limits
 

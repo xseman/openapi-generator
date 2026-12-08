@@ -9,7 +9,7 @@ import 'runtime.dart';
 external JSPromise<_Response> _fetch(JSString url, _Init init);
 
 extension type _Init._(JSObject _) implements JSObject {
-    external factory _Init({JSString method, JSAny headers, JSAny? body, JSObject signal});
+    external factory _Init({JSString method, JSAny headers, JSAny? body, JSObject signal, JSString credentials});
 }
 
 @JS('AbortController')
@@ -44,7 +44,7 @@ extension type _Chunk._(JSObject _) implements JSObject {
 }
 
 /// Sends requests with the browser's `fetch`.
-class PlatformSender {
+class PlatformSender({final String? credentials}) {
     Future<HttpResponse> call(HttpRequest request) async {
         final body = switch (request.body) {
             final String text => text.toJS,
@@ -68,7 +68,7 @@ class PlatformSender {
             test: (_) => aborted,
         );
 
-        final init = _Init(method: request.method.value.toJS, headers: request.headers.jsify()!, body: body, signal: controller.signal);
+        final init = _Init(method: request.method.value.toJS, headers: request.headers.jsify()!, body: body, signal: controller.signal, credentials: (credentials ?? 'same-origin').toJS);
         final response = await unlessAborted(_fetch(request.url.toString().toJS, init).toDart);
 
         final headers = <String, String>{};

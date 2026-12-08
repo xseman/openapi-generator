@@ -196,9 +196,16 @@ func (g *BaseGenerator) ToModelName(name string) string {
 	return g.toDartTypeName(result, "Model")
 }
 
-// ToApiName converts a tag to a Dart API class name (PascalCase + ApiNameSuffix).
+// ToApiName converts a tag to a Dart API class name (PascalCase +
+// ApiNameSuffix); one of a tag that starts with a digit (2fa) starts with
+// Default, as no Dart identifier starts with a digit.
 func (g *BaseGenerator) ToApiName(name string) string {
-	return Camelize(SanitizeName(name), false) + g.ApiNameSuffix
+	class := Camelize(SanitizeName(name), false)
+	if class != "" && unicode.IsDigit(rune(class[0])) {
+		class = "Default" + class
+	}
+
+	return class + g.ApiNameSuffix
 }
 
 // ToVarName converts a property name to a Dart variable name.

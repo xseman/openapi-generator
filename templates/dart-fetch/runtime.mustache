@@ -151,12 +151,13 @@ class Configuration {
         this.password,
         this.apiKey,
         this.accessToken,
+        this.credentials,
         HttpSender? httpSender,
         List<Middleware>? middleware,
     })  : basePath = basePath ?? _defaultBasePath,
                 headers = Map<String, String>.from(headers ?? const <String, String>{}),
                 _sender = httpSender,
-                _platform = httpSender == null ? PlatformSender() : null,
+                _platform = httpSender == null ? PlatformSender(credentials: credentials) : null,
                 middleware = List<Middleware>.unmodifiable(middleware ?? const <Middleware>[]);
 
     static const String _defaultBasePath = '{{basePath}}';
@@ -165,6 +166,13 @@ class Configuration {
     final Map<String, String> headers;
     final String? username;
     final String? password;
+
+    /// Whether `fetch` in a browser sends the browser's cookies: `omit`,
+    /// `same-origin` (its default) or `include`, which sends them to an API
+    /// on another origin too. A browser drops a Cookie header a request sets
+    /// itself, so a cookie credential there is the browser's. The VM ignores
+    /// it.
+    final String? credentials;
 
     /// Returns the API key for the header, query or cookie parameter
     /// [name], at once or as a future; an empty one is not sent.

@@ -617,8 +617,8 @@ func (g *FetchGenerator) paramExtensions(op *codegen.CodegenOperation, ext map[s
 	var signature, args []string
 
 	for _, p := range op.AllParams {
-		// The name every method takes for itself.
-		if p.ParamName == "abortTrigger" {
+		// The names every method takes for itself.
+		if p.ParamName == "abortTrigger" || p.ParamName == "headers" {
 			p.ParamName += "_"
 		}
 
@@ -688,8 +688,8 @@ func (g *FetchGenerator) paramExtensions(op *codegen.CodegenOperation, ext map[s
 	ext["x-dart-multipart"] = multipart
 	ext["x-dart-form"] = len(op.FormParams) > 0 && !multipart
 
-	signature = append(signature, "        Future<void>? abortTrigger,\n")
-	args = append(args, "abortTrigger: abortTrigger")
+	signature = append(signature, "        Map<String, String>? headers,\n", "        Future<void>? abortTrigger,\n")
+	args = append(args, "headers: headers", "abortTrigger: abortTrigger")
 	ext["x-dart-args"] = strings.Join(args, ", ")
 	ext["x-dart-signature"] = "{\n" + strings.Join(signature, "") + "    }"
 }
@@ -953,6 +953,12 @@ func (g *FetchGenerator) escapeOperationId(op *codegen.CodegenOperation, taken m
 
 			return
 		}
+	}
+
+	// No Dart identifier starts with a digit: an operationId 123_test is
+	// op123Test, as go-fetch's is Op123Test.
+	if op.Nickname != "" && unicode.IsDigit(rune(op.Nickname[0])) {
+		op.Nickname = "op" + op.Nickname
 	}
 
 	// Dart's own words only: the names the runtime declares are types, which

@@ -74,3 +74,14 @@ func TestLiteral(t *testing.T) {
 		t.Errorf("Literal = %s, want %s", got, want)
 	}
 }
+
+// No Dart identifier starts with a digit: a tag 2fa is Default2faApi.
+func TestToApiName(t *testing.T) {
+	g := NewBaseGenerator()
+
+	for tag, want := range map[string]string{"pets": "PetsApi", "2fa": "Default2faApi"} {
+		if got := g.ToApiName(tag); got != want {
+			t.Errorf("ToApiName(%q) = %q, want %q", tag, got, want)
+		}
+	}
+}
