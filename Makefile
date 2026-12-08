@@ -29,7 +29,9 @@ e2e-update:
 
 ## cover: Run tests with coverage
 cover:
-	go test -v -race -coverprofile=coverage.out -covermode=atomic ./...
+	rm -rf coverdata && mkdir coverdata
+	go test -v -race -covermode=atomic -coverpkg=./... ./... -args -test.gocoverdir=$(CURDIR)/coverdata
+	go tool covdata textfmt -i=coverdata -o coverage.out
 	go tool cover -func=coverage.out
 
 ## cover-html: Generate HTML coverage report
