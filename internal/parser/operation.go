@@ -111,7 +111,7 @@ func (p *Parser) GetOperations() (map[string][]*codegen.CodegenOperation, error)
 }
 
 // operationToCodegen converts an OpenAPI operation to a CodegenOperation.
-func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation, pathParams openapi3.Parameters) *codegen.CodegenOperation {
+func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation, pathItemParams openapi3.Parameters) *codegen.CodegenOperation {
 	co := &codegen.CodegenOperation{
 		Path:                path,
 		HttpMethod:          method,
@@ -147,7 +147,7 @@ func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation,
 
 	// The path item's parameters come first, so that deduplicateParams lets an
 	// operation's parameter of the same location and name replace one of them.
-	for _, paramRef := range slices.Concat(pathParams, op.Parameters) {
+	for _, paramRef := range slices.Concat(pathItemParams, op.Parameters) {
 		if paramRef == nil || paramRef.Value == nil {
 			continue
 		}
