@@ -1,5 +1,5 @@
 spec: ../../specs/feature/security-http.yaml
-auth: { username: u, password: "p:w", bearer: jwt }
+auth: { username: u, password: "p:wž", bearer: jwt }
 cases:
-  - { op: getWithBasicAuth, request: { header: { Authorization: "Basic dTpwOnc=" } }, response: { status: 200 } }
+  - { op: getWithBasicAuth, request: { header: { Authorization: "Basic dTpwOnfFvg==" } }, response: { status: 200 } }
   - { op: getWithBearerAuth, request: { header: { Authorization: Bearer jwt } }, response: { status: 200 } }

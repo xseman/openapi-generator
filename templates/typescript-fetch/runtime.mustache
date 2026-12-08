@@ -476,6 +476,17 @@ export function matrixParam(name: string, value: any, explode: boolean): string 
 }
 
 /**
+ * The credentials of the basic scheme, as RFC 7617 encodes them: `username:password` in UTF-8, then
+ * base64. btoa alone takes only Latin-1 and throws on anything past it.
+ */
+export function encodeBasicAuth(username: string, password: string): string {
+    const bytes = new TextEncoder().encode(username + ":" + password);
+    const binary = String.fromCharCode(...bytes);
+
+    return btoa(binary);
+}
+
+/**
  * The form fields of a value in the deepObject style: `name[key]` for a property and `name[key][0]`
  * for an item of a list, as deep as the value goes. A property left unset is left out.
  */
