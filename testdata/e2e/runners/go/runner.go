@@ -228,7 +228,8 @@ func drain(seq reflect.Value) ([]any, error) {
 // the punctuation dropped, with "Method" after it first, the name a
 // generator gives a FooRaw next to Foo (whose own FooRaw would match too).
 func findMethod(apis []any, op string) (reflect.Value, bool) {
-	for _, want := range []string{norm(op) + "method", norm(op)} {
+	// An operationId that starts with a digit is prefixed Op.
+	for _, want := range []string{norm(op) + "method", norm(op), "op" + norm(op)} {
 		for _, api := range apis {
 			v := reflect.ValueOf(api)
 			for i := range v.NumMethod() {

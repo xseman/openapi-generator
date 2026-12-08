@@ -26,6 +26,9 @@ paths:
       parameters:
         - { name: request, in: query, schema: { type: string } }
         - { name: buildUri, in: query, schema: { type: string } }
+        # every dart-fetch method takes headers and abortTrigger of its own
+        - { name: headers, in: query, required: true, schema: { type: string } }
+        - { name: abortTrigger, in: query, required: true, schema: { type: string } }
       responses:
         "200":
           description: ok

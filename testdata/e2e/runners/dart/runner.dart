@@ -159,10 +159,11 @@ Future<Map<String, Object?>> _call(Client client, Object cfg, Map<String, dynami
   for (final api in client.apis(cfg)) {
     final m = reflect(api);
     // The API's own methods: an operation called request is request_, next
-    // to the request it inherits.
+    // to the request it inherits. An operationId that starts with a digit
+    // is prefixed op.
     final method = m.type.declarations.values
         .whereType<MethodMirror>()
-        .where((x) => x.isRegularMethod && norm(MirrorSystem.getName(x.simpleName)) == op);
+        .where((x) => x.isRegularMethod && [op, 'op$op'].contains(norm(MirrorSystem.getName(x.simpleName))));
     if (method.isEmpty) continue;
 
     final mm = method.first;

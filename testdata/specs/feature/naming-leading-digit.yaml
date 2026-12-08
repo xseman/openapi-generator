@@ -1,0 +1,31 @@
+openapi: "3.0.0"
+info:
+  title: Leading Digit Names Feature
+  version: 1.0.0
+  description: A tag and an operationId that start with a digit; no identifier does.
+paths:
+  /2fa/verify:
+    post:
+      tags: [2fa]
+      operationId: 2fa-verify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Code"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Code"
+components:
+  schemas:
+    Code:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string

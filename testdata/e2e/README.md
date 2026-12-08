@@ -36,8 +36,10 @@ spec: pydantic's separate input and output schemas, OpenAPI 3.1 null unions,
 `const`, Decimal as number or string, FastAPI's empty JSON schema next to
 another media type, discriminated unions in every position, naive and aware
 date-times, required nullables, form models, enums of mixed JSON types,
-parameters whose names collide once camelCased, and streamed responses
-(JSON Lines and server-sent events from `yield`, 3.2's `itemSchema`).
+parameters whose names collide once camelCased, a tag and an operationId
+that start with a digit, enum values without a Latin letter, and streamed
+responses (JSON Lines and server-sent events from `yield`, 3.2's
+`itemSchema`).
 
 ## Scenarios
 

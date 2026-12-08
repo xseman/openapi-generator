@@ -26,6 +26,8 @@ components:
           $ref: "#/components/schemas/State"
         rating:
           $ref: "#/components/schemas/Rating"
+        city:
+          $ref: "#/components/schemas/City"
     # null is no member; -1 must not collide with 1
     Level:
       type: integer
@@ -41,3 +43,7 @@ components:
     # no type, all numbers: values stay numbers
     Rating:
       enum: [1, 5]
+    # no Latin letter: named after their own letters, or alike where a name takes only ASCII
+    City:
+      type: string
+      enum: [Paris, Нью Йорк, 東京, Москва]

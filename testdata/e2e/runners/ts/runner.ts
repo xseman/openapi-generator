@@ -117,7 +117,8 @@ function models(dir: string): Record<string, Decl> {
         // An enum's values, as text: a union member is told by them too.
         for (const m of src.matchAll(/^export const (\w+) = \{\n([\s\S]*?)\n\} as const;$/gm)) {
             // A value is a TypeScript literal ('it\'s', 1): evaluated, as text.
-            out[m[1]] = { values: [...m[2].matchAll(/^\s+\w+: (.+?),?$/gm)].map((v) => String(new Function("return " + v[1])())) };
+            // A member's name may hold any letter (Москва).
+            out[m[1]] = { values: [...m[2].matchAll(/^\s+[\p{L}\p{M}\p{N}_$]+: (.+?),?$/gmu)].map((v) => String(new Function("return " + v[1])())) };
         }
 
         for (const m of src.matchAll(/^export type (\w+) = (.+);$/gm)) {
@@ -497,7 +498,8 @@ async function callCase(client: Client, info: ReturnType<typeof methods>, decls:
         },
     });
 
-    const want = [norm(c.op) + "operation", norm(c.op) + "method", norm(c.op)];
+    // An operationId that starts with a digit is prefixed call.
+    const want = [norm(c.op) + "operation", norm(c.op) + "method", norm(c.op), "call" + norm(c.op)];
     const m = want.map((w) => info.methods.find((x) => norm(x.name) === w)).find(Boolean);
     if (!m) {
         return { fail: "no method for operation " + c.op };
