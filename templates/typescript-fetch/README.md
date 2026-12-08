@@ -222,12 +222,13 @@ of lists of models, a map of dates, a map of lists of models.
 | a schema of an array, a map or a scalar   | a type alias that converts as its value does: `type Pets = Array<Pet>`, `type Day = Date`                                                                                                  |
 | `oneOf` / `anyOf`                         | the member the discriminator names (its mapping, else the schema's name), one every member pins a property for (a string or an int, of one value or several), else the member it fits best |
 
-| Request                     | Sent                                                                                                                                                        |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| path, header, query, cookie | by `style` and `explode`: `simple`, `label`, `matrix`, `form`, `spaceDelimited`, `pipeDelimited`, `deepObject`; an object as its pairs                      |
-| cookie, API key in a cookie | a `Cookie` header: Node.js, Deno and Bun send it, a browser drops it and sends its own cookies                                                              |
-| urlencoded form field       | by its `encoding`: a list a field per item (or joined by its delimiter with `explode: false`), `deepObject` key by key (`a[b][0]=x`)                        |
-| multipart field             | a list a part per item, an object as a JSON part (a file named `blob`: `FormData` gives a part a type only as a file); a form with a file goes as multipart |
+| Request                       | Sent                                                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| path, header, query, cookie   | by `style` and `explode`: `simple`, `label`, `matrix`, `form`, `spaceDelimited`, `pipeDelimited`, `deepObject`; an object as its pairs                      |
+| query, header of JSON content | its JSON; a header escapes everything past ASCII as `\uXXXX`                                                                                                |
+| cookie, API key in a cookie   | a `Cookie` header: Node.js, Deno and Bun send it, a browser drops it and sends its own cookies                                                              |
+| urlencoded form field         | by its `encoding`: a list a field per item (or joined by its delimiter with `explode: false`), `deepObject` key by key (`a[b][0]=x`)                        |
+| multipart field               | a list a part per item, an object as a JSON part (a file named `blob`: `FormData` gives a part a type only as a file); a form with a file goes as multipart |
 
 | Response                                             | Result                                                                                                 |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |

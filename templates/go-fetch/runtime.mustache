@@ -23,6 +23,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf16"
 )
 
 // BasePath is the server URL the spec lists first.
@@ -744,10 +745,22 @@ func treeString(v any) string {
 }
 
 // addQuery adds the parameter name holding v to q, in the given OpenAPI
-// style (form, spaceDelimited, pipeDelimited, deepObject).
+// style (form, spaceDelimited, pipeDelimited, deepObject), or as its JSON
+// for a parameter of JSON content (json).
 func addQuery(q url.Values, name string, v any, style string, explode bool) error {
 	v, ok := value(v)
 	if !ok {
+		return nil
+	}
+
+	if style == "json" {
+		b, err := json.Marshal(v)
+		if err != nil {
+			return err
+		}
+
+		q.Add(name, string(b))
+
 		return nil
 	}
 
@@ -940,6 +953,39 @@ func setHeader(req *http.Request, name string, v any, explode bool) error {
 	}
 
 	return err
+}
+
+// setJSONHeader sets the header parameter name of JSON content to v as its
+// JSON, everything past ASCII escaped as \uXXXX: a server reads a header's
+// bytes as Latin-1.
+func setJSONHeader(req *http.Request, name string, v any) error {
+	v, ok := value(v)
+	if !ok {
+		return nil
+	}
+
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	var ascii strings.Builder
+
+	for _, r := range string(b) {
+		if r < 0x7f {
+			ascii.WriteRune(r)
+
+			continue
+		}
+
+		for _, unit := range utf16.Encode([]rune{r}) {
+			fmt.Fprintf(&ascii, `\u%04x`, unit)
+		}
+	}
+
+	req.Header.Set(name, ascii.String())
+
+	return nil
 }
 
 func addCookie(req *http.Request, name string, v any, explode bool) error {
