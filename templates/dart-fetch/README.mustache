@@ -44,5 +44,6 @@ result, `someOperationRaw` returns the `HttpResponse`, and
 - `username` / `password` — HTTP Basic auth.
 - `apiKey` — callback `FutureOr<String> Function(String name)` for API key auth.
 - `accessToken` — callback `FutureOr<String> Function(String name, List<String> scopes)` for bearer, OAuth2 and OpenID Connect auth: the scheme's name and the scopes the operation requires.
+- `credentials` — in a browser, whether `fetch` sends the browser's cookies: `omit`, `same-origin` (default) or `include`.
 - `httpSender` — replaces the platform's HTTP transport.
 - `middleware` — list of `Middleware` objects with `pre` / `post` / `onError` hooks.
