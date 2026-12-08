@@ -1,0 +1,14 @@
+spec: ../../specs/feature/nullable-items.yaml
+cases:
+  - name: null items, map values and inner lists
+    op: storeShelf
+    args: { body: { books: [null, { title: Dune }], booksById: { a: null }, rows: [null, [{ title: Dune }]], stamps: { a: null, b: ["2024-01-02T03:04:05Z"] } } }
+    request: { body: { books: [null, { title: Dune }], booksById: { a: null }, rows: [null, [{ title: Dune }]], stamps: { a: null, b: ["2024-01-02T03:04:05Z"] } } }
+    response: { json: { books: [null, { title: Dune }], booksById: { a: null }, rows: [null, [{ title: Dune }]], stamps: { a: null, b: ["2024-01-02T03:04:05Z"] } } }
+    result: { books: [null, { title: Dune }], booksById: { a: null }, rows: [null, [{ title: Dune }]], stamps: { a: null, b: ["2024-01-02T03:04:05Z"] } }
+  - name: a list body and result with null items
+    op: storeBooks
+    args: { body: [null, { title: Dune }] }
+    request: { body: [null, { title: Dune }] }
+    response: { json: [null, { title: Dune }] }
+    result: [null, { title: Dune }]

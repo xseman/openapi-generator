@@ -1,0 +1,75 @@
+openapi: "3.0.0"
+info:
+  title: Nullable Items and Map Values Feature
+  version: 1.0.0
+paths:
+  /shelves:
+    post:
+      operationId: storeShelf
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Shelf"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shelf"
+  /books:
+    post:
+      operationId: storeBooks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/Book"
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+components:
+  schemas:
+    Book:
+      type: object
+      nullable: true
+      properties:
+        title:
+          type: string
+    Shelf:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        booksById:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/Book"
+        rows:
+          type: array
+          items:
+            type: array
+            nullable: true
+            items:
+              $ref: "#/components/schemas/Book"
+        stamps:
+          type: object
+          additionalProperties:
+            type: array
+            nullable: true
+            items:
+              type: string
+              format: date-time

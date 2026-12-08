@@ -42,7 +42,8 @@ func (c *converter) expr(p *codegen.CodegenProperty, x string) string {
 			return x
 		}
 
-		if p.Items.IsNullable && (p.Items.IsDateType || p.Items.IsDateTimeType) {
+		// A model's FromJSON and ToJSON pass null through; nothing else does.
+		if p.Items.IsNullable && c.g.modelOf(p.Items) == "" {
 			item = "v == null ? v : " + item
 		}
 

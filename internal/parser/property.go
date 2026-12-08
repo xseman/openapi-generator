@@ -347,8 +347,8 @@ func (p *Parser) schemaToProperty(name string, schema *openapi3.Schema, required
 				IsModel:    true,
 				IsNullable: schema.Items.Value != nil && schema.Items.Value.Nullable && !schema.Items.Value.Type.Is(openapi3.TypeArray),
 			}
-			prop.DataType = "Array<" + modelName + ">"
-			prop.Datatype = "Array<" + modelName + ">"
+			prop.DataType = "Array<" + itemType(prop.Items, modelName) + ">"
+			prop.Datatype = prop.DataType
 			prop.BaseType = modelName
 			prop.ComplexType = modelName
 
@@ -356,8 +356,8 @@ func (p *Parser) schemaToProperty(name string, schema *openapi3.Schema, required
 			prop.Items = p.schemaToProperty(name+"Item", schema.Items.Value, false)
 			p.inlineVars(prop.Items, schema.Items.Value)
 			p.inlineMembers(prop.Items, schema.Items.Value)
-			prop.DataType = "Array<" + prop.Items.DataType + ">"
-			prop.Datatype = "Array<" + prop.Items.DataType + ">"
+			prop.DataType = "Array<" + itemType(prop.Items, prop.Items.DataType) + ">"
+			prop.Datatype = prop.DataType
 
 			prop.BaseType = prop.Items.DataType
 			if prop.Items.IsModel {
@@ -387,7 +387,7 @@ func (p *Parser) schemaToProperty(name string, schema *openapi3.Schema, required
 			prop.IsEnum = true
 			prop.EnumName = p.toEnumName(name)
 			prop.AllowableValues = prop.Items.AllowableValues
-			prop.DatatypeWithEnum = "Array<" + prop.EnumName + ">"
+			prop.DatatypeWithEnum = "Array<" + itemType(prop.Items, prop.EnumName) + ">"
 		}
 
 	case "object":
@@ -409,7 +409,7 @@ func (p *Parser) schemaToProperty(name string, schema *openapi3.Schema, required
 			prop.IsContainer = true
 			prop.ContainerType = "map"
 			prop.Items = p.schemaRefToProperty("value", schema.AdditionalProperties.Schema, false)
-			prop.DataType = "{ [key: string]: " + prop.Items.DataType + "; }"
+			prop.DataType = "{ [key: string]: " + itemType(prop.Items, prop.Items.DataType) + "; }"
 			prop.BaseType = prop.Items.DataType
 
 			prop.IsPrimitiveType = prop.Items.IsPrimitiveType
@@ -654,4 +654,14 @@ func enumIsString(schema *openapi3.Schema) bool {
 	}
 
 	return !schema.Type.Is("integer") && !schema.Type.Is("number") && !schema.Type.Is("boolean")
+}
+
+// itemType is t, the type of an array item or a map value, with null added
+// when the item is nullable: a nullable model in a list is Array<Book | null>.
+func itemType(item *codegen.CodegenProperty, t string) string {
+	if item.IsNullable {
+		return t + " | null"
+	}
+
+	return t
 }
