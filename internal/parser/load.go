@@ -164,100 +164,12 @@ func (p *Parser) loadSwagger2FromData(data []byte) error {
 		return fmt.Errorf("failed to convert Swagger 2.0 to OpenAPI 3: %w", err)
 	}
 
-	// Fix missing PathItem-level parameters
-	// The openapi2conv library doesn't properly convert PathItem.Parameters to operations
-	p.fixPathItemParameters(&doc2, doc3)
-
 	p.Doc = doc3
 	p.buildSwagger2PropertyOrder(data)
 
 	// Note: Validation with converted specs may have issues
 	// Validation will still happen if SkipValidation is false, but we accept the risk
 	return p.validateSpec()
-}
-
-// fixPathItemParameters copies PathItem-level parameters from Swagger 2 to OpenAPI 3 operations.
-// The openapi2conv library has a bug where it doesn't copy PathItem.Parameters to operations.
-func (p *Parser) fixPathItemParameters(doc2 *openapi2.T, doc3 *openapi3.T) {
-	if doc3.Paths == nil {
-		return
-	}
-
-	for path, v2PathItem := range doc2.Paths {
-		if len(v2PathItem.Parameters) == 0 {
-			continue
-		}
-
-		// Get the converted v3 pathItem
-		v3PathItem := doc3.Paths.Value(path)
-		if v3PathItem == nil {
-			continue
-		}
-
-		// Convert v2 parameter refs to v3 parameter refs
-		var v3Params openapi3.Parameters
-
-		for _, v2Param := range v2PathItem.Parameters {
-			if v2Param.Ref != "" {
-				// Convert ref format from #/parameters/name to #/components/parameters/name
-				v3Ref := convertParameterRef(v2Param.Ref)
-				v3Params = append(v3Params, &openapi3.ParameterRef{
-					Ref: v3Ref,
-				})
-			} else {
-				// Convert inline parameter
-				paramRef, _, _, _ := openapi2conv.ToV3Parameter(doc3.Components, v2Param, doc2.Consumes)
-				if paramRef != nil {
-					v3Params = append(v3Params, paramRef)
-				}
-			}
-		}
-
-		// Add parameters to all operations in this pathItem
-		for _, op := range []*openapi3.Operation{
-			v3PathItem.Get, v3PathItem.Post, v3PathItem.Put, v3PathItem.Delete,
-			v3PathItem.Patch, v3PathItem.Options, v3PathItem.Head,
-		} {
-			if op == nil {
-				continue
-			}
-			// A PathItem parameter joins the operation only when the operation
-			// does not already carry it, by $ref or by in:name.
-			existing := make(map[string]bool, len(op.Parameters))
-			for _, param := range op.Parameters {
-				existing[paramKey(param)] = true
-			}
-
-			for _, pathParam := range v3Params {
-				if key := paramKey(pathParam); key != "" && !existing[key] {
-					op.Parameters = append([]*openapi3.ParameterRef{pathParam}, op.Parameters...)
-				}
-			}
-		}
-	}
-}
-
-// paramKey identifies a parameter for de-duplication: its $ref, else its
-// location and name, else "" for one that has neither.
-func paramKey(p *openapi3.ParameterRef) string {
-	switch {
-	case p.Ref != "":
-		return p.Ref
-	case p.Value != nil:
-		return p.Value.In + ":" + p.Value.Name
-	}
-
-	return ""
-}
-
-// convertParameterRef converts a Swagger 2.0 parameter ref to OpenAPI 3 format.
-func convertParameterRef(v2Ref string) string {
-	// #/parameters/name -> #/components/parameters/name
-	if strings.HasPrefix(v2Ref, "#/parameters/") {
-		return strings.Replace(v2Ref, "#/parameters/", "#/components/parameters/", 1)
-	}
-
-	return v2Ref
 }
 
 // validateSpec validates the loaded document, appending kin-openapi
