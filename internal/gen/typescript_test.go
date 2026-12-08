@@ -199,3 +199,84 @@ func TestModelRuntimeHelpers(t *testing.T) {
 		})
 	}
 }
+
+// TestTypeScriptFetchPackage guards the withPackageJson scaffolding: the npm
+// options reach package.json, the default name is the spec title in a form npm
+// accepts, exports point at the tsc output in lib, and models/index.ts imports
+// the runtime with importFileExtension, else Node cannot load the built module.
+func TestTypeScriptFetchPackage(t *testing.T) {
+	spec := writeSpec(t, "spec.yaml", `openapi: 3.0.3
+info: {title: Pets API, version: "3"}
+paths: {}
+components:
+  schemas:
+    Pet: {type: object, properties: {name: {type: string}}}
+`)
+
+	tests := []struct {
+		name  string
+		props []string
+		want  []string
+	}{
+		{
+			name:  "defaults",
+			props: []string{"withPackageJson=true"},
+			want: []string{
+				`"name": "pets-api"`,
+				`"version": "3"`,
+				`"import": "./lib/index.js"`,
+				"from '../runtime.js'",
+			},
+		},
+		{
+			name: "npm options",
+			props: []string{
+				"withPackageJson=true",
+				"npmName=@acme/pets",
+				"npmVersion=1.2.3",
+				"npmRepository=https://npm.example.com/",
+				"importFileExtension=.js",
+			},
+			want: []string{
+				`"name": "@acme/pets"`,
+				`"version": "1.2.3"`,
+				`"registry": "https://npm.example.com/"`,
+				"from '../runtime.js'",
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			out := t.TempDir()
+
+			err := Generate(Options{
+				InputSpec:            spec,
+				OutputDir:            out,
+				GeneratorName:        "typescript-fetch",
+				TemplateDir:          filepath.Join("..", "..", "templates", "typescript-fetch"),
+				AdditionalProperties: tt.props,
+			})
+			if err != nil {
+				t.Fatalf("Generate: %v", err)
+			}
+
+			pkg, err := os.ReadFile(filepath.Join(out, "package.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			index, err := os.ReadFile(filepath.Join(out, "models", "index.ts"))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			got := string(pkg) + string(index)
+			for _, want := range tt.want {
+				if !strings.Contains(got, want) {
+					t.Errorf("package.json or models/index.ts lacks %s", want)
+				}
+			}
+		})
+	}
+}

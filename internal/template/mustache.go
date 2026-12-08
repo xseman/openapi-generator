@@ -129,6 +129,21 @@ func (e *Engine) RegisterDefaultLambdas() {
 		return toSnakeCase(rendered), nil
 	})
 
+	// kebabcase lowercases the text and joins its alphanumeric runs with "-",
+	// so a spec title such as "Pets API" makes a valid npm name, pets-api.
+	e.RegisterLambda("kebabcase", func(text string, render mustache.RenderFunc) (string, error) {
+		rendered, err := render(text)
+		if err != nil {
+			return "", err
+		}
+
+		words := strings.FieldsFunc(strings.ToLower(rendered), func(r rune) bool {
+			return !isAlphanumeric(r)
+		})
+
+		return strings.Join(words, "-"), nil
+	})
+
 	// indented_star_1 renders a JSDoc comment body indented by one space with a
 	// "* " prefix. The first line is left as-is because callers emit the leading
 	// " * " literally in the template; only continuation lines are prefixed here.

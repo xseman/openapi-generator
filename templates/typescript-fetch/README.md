@@ -40,6 +40,10 @@ openapi-generator generate \
   -p npmVersion=1.0.0
 ```
 
+`npm install` builds it with TypeScript 7 into `lib/`, which `package.json`
+exports. Its imports end in `.js` unless `importFileExtension` says otherwise:
+Node's ES modules need the extension in every relative import.
+
 ### With TypeScript Interfaces
 
 Generate interfaces alongside classes for better type flexibility:
@@ -71,20 +75,20 @@ openapi-generator generate \
 
 ## Configuration Options
 
-| Property                    | Type    | Default   | Description                                           |
-| --------------------------- | ------- | --------- | ----------------------------------------------------- |
-| `withPackageJson`           | boolean | false     | Generate package.json and tsconfig.json files         |
-| `withInterfaces`            | boolean | false     | Generate interfaces alongside classes                 |
-| `useSingleRequestParameter` | boolean | true      | Use single request object for method parameters       |
-| `prefixParameterInterfaces` | boolean | false     | Prefix parameter interfaces with API class name       |
-| `withoutRuntimeChecks`      | boolean | false     | Skip runtime type validation (FromJSON/ToJSON)        |
-| `stringEnums`               | boolean | false     | Generate string enums instead of const objects        |
-| `importFileExtension`       | string  | ""        | File extension for imports (e.g., `.js` for ESM)      |
-| `fileNaming`                | string  | camelCase | File naming convention (PascalCase, camelCase, kebab-case) |
-| `validationAttributes`      | boolean | false     | Generate validation metadata for properties           |
-| `npmName`                   | string  | -         | NPM package name (when withPackageJson=true)          |
-| `npmVersion`                | string  | 1.0.0     | NPM package version (when withPackageJson=true)       |
-| `npmRepository`             | string  | -         | NPM registry URL (when withPackageJson=true)          |
+| Property                    | Type    | Default                        | Description                                                |
+| --------------------------- | ------- | ------------------------------ | ---------------------------------------------------------- |
+| `withPackageJson`           | boolean | false                          | Generate package.json and tsconfig.json files              |
+| `withInterfaces`            | boolean | false                          | Generate interfaces alongside classes                      |
+| `useSingleRequestParameter` | boolean | true                           | Use single request object for method parameters            |
+| `prefixParameterInterfaces` | boolean | false                          | Prefix parameter interfaces with API class name            |
+| `withoutRuntimeChecks`      | boolean | false                          | Skip runtime type validation (FromJSON/ToJSON)             |
+| `stringEnums`               | boolean | false                          | Generate string enums instead of const objects             |
+| `importFileExtension`       | string  | "", `.js` with withPackageJson | File extension for imports (e.g., `.js` for ESM)           |
+| `fileNaming`                | string  | camelCase                      | File naming convention (PascalCase, camelCase, kebab-case) |
+| `validationAttributes`      | boolean | false                          | Generate validation metadata for properties                |
+| `npmName`                   | string  | spec title, kebab-case         | NPM package name (when withPackageJson=true)               |
+| `npmVersion`                | string  | spec version                   | NPM package version (when withPackageJson=true)            |
+| `npmRepository`             | string  | -                              | Registry to publish to (when withPackageJson=true)         |
 
 ### Configuration File
 

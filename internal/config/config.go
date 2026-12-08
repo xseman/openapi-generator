@@ -39,7 +39,10 @@ type GeneratorConfig struct {
 // TypeScriptFetchConfig holds configuration specific to typescript-fetch generator.
 type TypeScriptFetchConfig struct {
 	// Package generation
-	WithPackageJson bool `json:"withPackageJson,omitempty"`
+	WithPackageJson bool   `json:"withPackageJson,omitempty"`
+	NpmName         string `json:"npmName,omitempty"`
+	NpmVersion      string `json:"npmVersion,omitempty"`
+	NpmRepository   string `json:"npmRepository,omitempty"`
 
 	// Generation options
 	WithInterfaces            bool   `json:"withInterfaces,omitempty"`

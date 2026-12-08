@@ -18,6 +18,18 @@ func applyTypeScriptAdditionalProperties(tsConfig *config.TypeScriptFetchConfig,
 		tsConfig.WithPackageJson = v
 	}
 
+	if v, ok := props["npmName"].(string); ok {
+		tsConfig.NpmName = v
+	}
+
+	if v, ok := props["npmVersion"].(string); ok {
+		tsConfig.NpmVersion = v
+	}
+
+	if v, ok := props["npmRepository"].(string); ok {
+		tsConfig.NpmRepository = v
+	}
+
 	if v, ok := props["withInterfaces"].(bool); ok {
 		tsConfig.WithInterfaces = v
 	}
@@ -154,7 +166,7 @@ func generateModelIndex(models []*generator.CodegenModel, gen *typescript.FetchG
 	sb.WriteString("    BlobFromJSON,\n")
 	sb.WriteString("    BlobToJSON,\n")
 	sb.WriteString("    FromJSON,\n")
-	sb.WriteString("} from '../runtime';\n")
+	fmt.Fprintf(&sb, "} from '../runtime%s';\n", gen.ImportFileExtension)
 	sb.WriteString("\n")
 
 	// Add ModelObject type for generic object schemas
@@ -202,6 +214,15 @@ func PrintTypeScriptFetchConfigHelp() {
 	fmt.Println("  withPackageJson")
 	fmt.Println("      Generate package.json and tsconfig.json files. (Default: false)")
 	fmt.Println()
+	fmt.Println("  npmName")
+	fmt.Println("      Package name in package.json. (Default: the spec's title in kebab-case)")
+	fmt.Println()
+	fmt.Println("  npmVersion")
+	fmt.Println("      Package version in package.json. (Default: the spec's version)")
+	fmt.Println()
+	fmt.Println("  npmRepository")
+	fmt.Println("      Registry package.json publishes to. (Default: none)")
+	fmt.Println()
 	fmt.Println("  withInterfaces")
 	fmt.Println("      Generate interfaces alongside classes. (Default: false)")
 	fmt.Println()
@@ -218,7 +239,7 @@ func PrintTypeScriptFetchConfigHelp() {
 	fmt.Println("      Generate string enums instead of const objects. (Default: false)")
 	fmt.Println()
 	fmt.Println("  importFileExtension")
-	fmt.Println("      File extension for imports (e.g., '.js' for ESM). (Default: '')")
+	fmt.Println("      File extension for imports (e.g., '.js' for ESM). (Default: '', '.js' with withPackageJson)")
 	fmt.Println()
 	fmt.Println("  fileNaming")
 	fmt.Println("      File naming convention: PascalCase, camelCase, kebab-case.")

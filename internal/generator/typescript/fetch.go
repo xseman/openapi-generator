@@ -80,6 +80,9 @@ func (g *FetchGenerator) ProcessOpts() error {
 		g.StringEnums = g.TSConfig.StringEnums
 		g.WithInterfaces = g.TSConfig.WithInterfaces
 		g.ValidationAttributes = g.TSConfig.GenerateValidationAttributes
+		g.AdditionalProperties["npmName"] = g.TSConfig.NpmName
+		g.AdditionalProperties["npmVersion"] = g.TSConfig.NpmVersion
+		g.AdditionalProperties["npmRepository"] = g.TSConfig.NpmRepository
 
 		if g.TSConfig.FileNaming != "" {
 			g.FileNaming = g.TSConfig.FileNaming
@@ -88,6 +91,12 @@ func (g *FetchGenerator) ProcessOpts() error {
 		if g.TSConfig.ModelPropertyNaming != "" {
 			g.ModelPropertyNaming = config.ModelPropertyNamingType(g.TSConfig.ModelPropertyNaming)
 		}
+	}
+
+	// A package's exports serve Node, whose ES modules need the extension in
+	// every relative import.
+	if g.WithPackageJson && g.ImportFileExtension == "" {
+		g.ImportFileExtension = ".js"
 	}
 
 	// Set up source directory
