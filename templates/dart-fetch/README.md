@@ -57,9 +57,10 @@ the key's parameter; either may return a `Future`, a token it refreshes
 say. An empty credential is not sent.
 
 Parameters are named arguments, `required` where the spec says so. Each
-method also takes `abortTrigger`, a `Future` that aborts the call when it
-completes, as in `package:http`: the call fails with a
-`RequestAbortedException` and its connection is closed. A deadline is
+method also takes `headers`, sent with that call over the ones it sets
+itself (an `Idempotency-Key`, say), and `abortTrigger`, a `Future` that
+aborts the call when it completes, as in `package:http`: the call fails with
+a `RequestAbortedException` and its connection is closed. A deadline is
 `abortTrigger: Future.delayed(const Duration(seconds: 10))`. A result is
 nullable when it is nullable in the spec or a 2xx status has no body next to
 one that has. A status outside 2xx is an `ApiException` with the body as
