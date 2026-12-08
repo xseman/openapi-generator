@@ -1,6 +1,10 @@
 package typescript
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/xseman/openapi-generator/internal/codegen"
+)
 
 // TestToModelName covers the model-name derivation bugs fixed in
 // toTypescriptTypeName: dotted/namespaced Kubernetes-style schema names must
@@ -216,5 +220,22 @@ func TestPrimitivesGuardsTSBuiltins(t *testing.T) {
 		if !Primitives[name] {
 			t.Errorf("Primitives[%q] = false, want true", name)
 		}
+	}
+}
+
+// No identifier starts with a digit: as upstream does, a tag 2fa is
+// Class2faApi and an operationId 123_test is call123Test.
+func TestLeadingDigit(t *testing.T) {
+	g := NewFetchGenerator()
+
+	if got := g.ToApiName("2fa"); got != "Class2faApi" {
+		t.Errorf("ToApiName(2fa) = %q, want Class2faApi", got)
+	}
+
+	op := &codegen.CodegenOperation{Nickname: "123Test", OperationIdCamelCase: "123Test"}
+	g.escapeOperationId(op)
+
+	if op.Nickname != "call123Test" || op.OperationIdCamelCase != "Call123Test" {
+		t.Errorf("operation = %q, %q; want call123Test, Call123Test", op.Nickname, op.OperationIdCamelCase)
 	}
 }

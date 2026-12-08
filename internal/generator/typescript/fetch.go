@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/xseman/openapi-generator/internal/codegen"
 	"github.com/xseman/openapi-generator/internal/config"
@@ -797,6 +798,15 @@ func (g *FetchGenerator) processCodegenProperty(prop *codegen.CodegenProperty, p
 
 // escapeOperationId escapes operation IDs that conflict with imports or naming patterns.
 func (g *FetchGenerator) escapeOperationId(op *codegen.CodegenOperation) {
+	// No identifier starts with a digit: upstream's toOperationId renames
+	// 123_test to call123Test.
+	if op.Nickname != "" && unicode.IsDigit(rune(op.Nickname[0])) {
+		op.OperationIdCamelCase = "Call" + op.OperationIdCamelCase
+		op.OperationIdLowerCase = "call" + op.OperationIdLowerCase
+		op.OperationIdSnakeCase = "call_" + op.OperationIdSnakeCase
+		op.Nickname = "call" + op.Nickname
+	}
+
 	// Check for conflict with "Request" suffix import
 	if slices.Contains(op.Imports, op.OperationIdCamelCase+"Request") {
 		op.OperationIdCamelCase += "Operation"
