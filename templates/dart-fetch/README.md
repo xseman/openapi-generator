@@ -72,7 +72,8 @@ is not one.
 
 A response of JSON Lines is a `Stream` of its items, one of server-sent
 events a `Stream<ServerSentEvent<T>>`; the response stays open until the
-stream is read to its end or cancelled.
+stream is read to its end or cancelled. So does the `HttpResponse.stream`
+that `xxxRaw` of a binary result returns.
 
 ## Types
 
