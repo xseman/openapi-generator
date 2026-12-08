@@ -48,7 +48,7 @@ try {
 | Method           | Does                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | `xxx`            | sends and decodes the body: JSON, text for a `String`, a `Uint8List` for binary, a `Stream` |
-| `xxxRaw`         | sends; returns the `HttpResponse` of a 2xx status                                           |
+| `xxxRaw`         | sends; returns the `HttpResponse` of a 2xx status, a binary or streamed body unread         |
 | `xxxRequestOpts` | builds the `HttpRequest`, credentials included, without sending it                          |
 
 `accessToken` gets the name of the operation's security scheme (bearer,

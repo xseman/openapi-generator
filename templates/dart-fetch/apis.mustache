@@ -108,6 +108,9 @@ class {{classname}} extends BaseApi {
 {{#vendorExtensions.x-dart-return.stream}}
             stream: true,
 {{/vendorExtensions.x-dart-return.stream}}
+{{#vendorExtensions.x-dart-return.bytes}}
+            stream: true,
+{{/vendorExtensions.x-dart-return.bytes}}
         );
     }
 
@@ -154,7 +157,10 @@ class {{classname}} extends BaseApi {
 {{/other}}
 {{#bytes}}
 
-        return Uint8List.fromList($res.body);
+        final $bytes = BytesBuilder(copy: false);
+        await ($res.stream ?? Stream.value($res.body)).forEach($bytes.add);
+
+        return $bytes.takeBytes();
 {{/bytes}}
 {{#text}}
 
