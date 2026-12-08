@@ -10,6 +10,9 @@ import (
 // built by applyCompositeType. Such values have no single (de)serializer helper,
 // so callers must pass them through instead of appending FromJSON/ToJSON.
 func isCompositeType(dataType string) bool {
+	// A nullable array item or map value (Array<Pet | null>) is no union.
+	dataType = strings.NewReplacer(" | null>", ">", " | null;", ";").Replace(dataType)
+
 	return strings.Contains(dataType, " | ") || strings.Contains(dataType, " & ")
 }
 

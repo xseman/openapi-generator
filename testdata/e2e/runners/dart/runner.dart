@@ -65,12 +65,12 @@ Object? fromWire(TypeMirror t, Object? v) {
   if (t is ClassMirror && t.typeArguments.isNotEmpty) {
     if (t.isSubtypeOf(reflectType(List)) && v is List) {
       final item = t.typeArguments.first;
-      return _typedList(item, v.map((x) => fromWire(item, x)).toList());
+      return _typedList(t, v.map((x) => fromWire(item, x)).toList());
     }
 
     if (t.isSubtypeOf(reflectType(Map)) && v is Map) {
       final value = t.typeArguments.last;
-      return _typedMap(value, {for (final e in v.entries) e.key as String: fromWire(value, e.value)});
+      return _typedMap(t, {for (final e in v.entries) e.key as String: fromWire(value, e.value)});
     }
   }
 
@@ -89,18 +89,20 @@ Object? fromWire(TypeMirror t, Object? v) {
   return v;
 }
 
-/// _typedList and _typedMap build a List<T> or Map<String, T> of the
-/// parameter's own T, which a plain List<Object?> would not satisfy.
-Object _typedList(TypeMirror item, List<Object?> values) {
-  final list = (reflectType(List, [item.reflectedType]) as ClassMirror).newInstance(#empty, [], {#growable: true}).reflectee as List;
+/// _typedList and _typedMap build the parameter's own List<T> or
+/// Map<String, T>, which a plain List<Object?> would not satisfy. They
+/// build it from the whole type: a type argument's mirror drops its ?, so
+/// List<Book?> would come out a List<Book>.
+Object _typedList(ClassMirror type, List<Object?> values) {
+  final list = type.newInstance(#empty, [], {#growable: true}).reflectee as List;
   for (final x in values) {
     list.add(x);
   }
   return list;
 }
 
-Object _typedMap(TypeMirror value, Map<String, Object?> values) {
-  final map = (reflectType(Map, [String, value.reflectedType]) as ClassMirror).newInstance(Symbol(''), []).reflectee as Map;
+Object _typedMap(ClassMirror type, Map<String, Object?> values) {
+  final map = type.newInstance(Symbol(''), []).reflectee as Map;
   values.forEach((k, x) => map[k] = x);
   return map;
 }
