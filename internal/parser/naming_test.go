@@ -154,6 +154,13 @@ func TestToEnumVarName(t *testing.T) {
 		{"1", "_1"},
 		{"-1", "Minus1"},
 		{"", "Empty"},
+		{"!?", "Empty"},
+		// Values without a Latin letter keep their own letters.
+		{"Москва", "Москва"},
+		{"мост", "Мост"},
+		{"Нью Йорк", "НьюЙорк"},
+		{"東京", "東京"},
+		{"मुंबई", "मुंबई"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.in, func(t *testing.T) {
