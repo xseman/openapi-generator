@@ -580,6 +580,10 @@ cases:
     op: clashLocals
     args: { url: "https://x.example/?a=1", headers: h, path: p, query: q }
     result: { url: "https://x.example/?a=1", headers: h, path: p, query: q }
+  - name: a tag and an operationId that start with a digit, enum values without a Latin letter
+    op: 2fa-verify
+    args: { body: { code: "0042", city: 東京 } }
+    result: { code: "0042", city: 東京 }
 
   # ------------------------------------------------------------ cleanup
   - name: delete is a 204

@@ -292,6 +292,16 @@
         "title": "Circle",
         "type": "object"
       },
+      "City": {
+        "description": "Values without a Latin letter.",
+        "enum": [
+          "Paris",
+          "Москва",
+          "東京"
+        ],
+        "title": "City",
+        "type": "string"
+      },
       "Closed": {
         "additionalProperties": false,
         "properties": {
@@ -311,6 +321,24 @@
           "at"
         ],
         "title": "Closed",
+        "type": "object"
+      },
+      "Code": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "$ref": "#/components/schemas/City"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "city"
+        ],
+        "title": "Code",
         "type": "object"
       },
       "Color": {
@@ -2830,6 +2858,48 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/2fa/verify": {
+      "post": {
+        "description": "A tag and an operationId that start with a digit, as a\ngenerate_unique_id_function of tag and name gives them.",
+        "operationId": "2fa-verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Code"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Code"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify 2Fa",
+        "tags": [
+          "2fa"
+        ]
+      }
+    },
     "/admin/stats": {
       "get": {
         "operationId": "adminStats",

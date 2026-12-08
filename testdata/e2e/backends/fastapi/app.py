@@ -1119,4 +1119,24 @@ def clash_locals(url: str, headers: Optional[str] = None, path: Optional[str] = 
     return {"url": url, "headers": headers, "path": path, "query": query}
 
 
+class City(str, Enum):
+    """Values without a Latin letter."""
+
+    paris = "Paris"
+    moscow = "Москва"
+    tokyo = "東京"
+
+
+class Code(Strict):
+    code: str
+    city: City
+
+
+@app.post("/2fa/verify", tags=["2fa"], operation_id="2fa-verify")
+def verify_2fa(body: Code) -> Code:
+    """A tag and an operationId that start with a digit, as a
+    generate_unique_id_function of tag and name gives them."""
+    return body
+
+
 app.include_router(clash)
