@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.6.0](https://github.com/xseman/openapi-generator/compare/v0.5.0...v0.6.0) (2026-12-08)
+
+
+### Features
+
+* **cli:** ship an agent skill with skill and skill install ([6303360](https://github.com/xseman/openapi-generator/commit/63033600d59888b10dfee3d31b7d6e05a0c770c0))
+* **dart-fetch:** browser credentials, per-call headers, streamed downloads ([#28](https://github.com/xseman/openapi-generator/issues/28)) ([eacca92](https://github.com/xseman/openapi-generator/commit/eacca925786909a0d3be6e5e14856baed0d8aaa0))
+
+
+### Bug Fixes
+
+* **dart-fetch:** release the connection when a header cannot be sent ([f2552da](https://github.com/xseman/openapi-generator/commit/f2552da14d16eddc3c6bc619555a71a6d0e81803))
+* name enum values of non-Latin letters after their letters ([c937cce](https://github.com/xseman/openapi-generator/commit/c937cce01243b789378f769840e769885176da13))
+* **parser:** give a request body and a form field their unescaped description ([a546ac1](https://github.com/xseman/openapi-generator/commit/a546ac1fafa9276d0992357cb2e5d3bde09751f7))
+* **parser:** sort a path item's parameters by their location ([#27](https://github.com/xseman/openapi-generator/issues/27)) ([1a15a67](https://github.com/xseman/openapi-generator/commit/1a15a6764caf80b9b9108c01641f9e4145a99c57))
+* send a query or header parameter of JSON content as its JSON ([35551eb](https://github.com/xseman/openapi-generator/commit/35551eb9e1b61645375eb34f93f4305d8b871a2a))
+* **typescript-fetch:** encode basic auth credentials as UTF-8 ([d37dbd6](https://github.com/xseman/openapi-generator/commit/d37dbd6a35517c1d34a442c058e6c06b98f7634b))
+* **typescript-fetch:** escape non-ASCII in a JSON-content header ([9c9484c](https://github.com/xseman/openapi-generator/commit/9c9484c6994f67f45ac67d20bc750f5451f7a46c))
+* **typescript-fetch:** make the withPackageJson package build and install ([0e233c2](https://github.com/xseman/openapi-generator/commit/0e233c20635a0ddd82a8b767fa7b950ac3eeb202))
+* **typescript-fetch:** prefix a tag or operationId that starts with a digit ([#29](https://github.com/xseman/openapi-generator/issues/29)) ([0ceeef0](https://github.com/xseman/openapi-generator/commit/0ceeef0e76f46780a4c7a0a3a425dbba21bf8538))
+* **typescript-fetch:** type and convert nullable array items and map values ([0527933](https://github.com/xseman/openapi-generator/commit/05279337be95e3b7d7a6b42bd80e7a335b2e7ee0))
+
+
+### Testing
+
+* compare two runs of every generator, count coverage across packages ([#21](https://github.com/xseman/openapi-generator/issues/21)) ([004a508](https://github.com/xseman/openapi-generator/commit/004a508039e8e31cfccad96f7f2f87fbbce6d7e8))
+* **e2e:** call operations of a leading-digit tag and non-Latin enum values ([#30](https://github.com/xseman/openapi-generator/issues/30)) ([704ae10](https://github.com/xseman/openapi-generator/commit/704ae10dbc9c74803eba90c63181e123c0a5a9b5))
+
 ## [0.5.0](https://github.com/xseman/openapi-generator/compare/v0.4.0...v0.5.0) (2026-11-26)
 
 
