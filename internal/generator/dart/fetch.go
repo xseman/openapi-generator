@@ -486,6 +486,11 @@ func enumDecl(name, base string, allowable map[string]any, doc []string) map[str
 		member, _ := v["name"].(string)
 		member = strings.TrimLeft(member, "_")
 
+		// A Dart name takes only ASCII letters: a value of other letters is named "empty".
+		if strings.ContainsFunc(member, func(r rune) bool { return r > unicode.MaxASCII }) {
+			member = "empty"
+		}
+
 		if member != "" {
 			member = strings.ToLower(member[:1]) + member[1:]
 		}

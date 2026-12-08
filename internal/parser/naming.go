@@ -154,6 +154,10 @@ func toEnumVarName(value string) string {
 
 	name := toPascalCase(strings.ToLower(b.String()))
 	if name == "" {
+		name = unicodePascalCase(value)
+	}
+
+	if name == "" {
 		return "Empty"
 	}
 	// Ensure the result is a valid identifier start.
@@ -162,4 +166,24 @@ func toEnumVarName(value string) string {
 	}
 
 	return name
+}
+
+// unicodePascalCase is value's words of letters, their combining marks and
+// digits in any script, each with a capital first letter: a TypeScript or Go
+// name may hold any letter, so "Москва" names itself instead of falling back
+// to Empty.
+func unicodePascalCase(value string) string {
+	isSeparator := func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsMark(r) && !unicode.IsDigit(r)
+	}
+
+	var b strings.Builder
+
+	for _, word := range strings.FieldsFunc(value, isSeparator) {
+		runes := []rune(word)
+		runes[0] = unicode.ToUpper(runes[0])
+		b.WriteString(string(runes))
+	}
+
+	return b.String()
 }
