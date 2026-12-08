@@ -17,6 +17,7 @@ artifacts/
 *.out
 coverage.txt
 coverage.out
+coverdata/
 cover_func.txt
 coverage.md
 
