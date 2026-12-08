@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -110,7 +111,7 @@ func (p *Parser) GetOperations() (map[string][]*codegen.CodegenOperation, error)
 }
 
 // operationToCodegen converts an OpenAPI operation to a CodegenOperation.
-func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation, pathParams openapi3.Parameters) *codegen.CodegenOperation {
+func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation, pathItemParams openapi3.Parameters) *codegen.CodegenOperation {
 	co := &codegen.CodegenOperation{
 		Path:                path,
 		HttpMethod:          method,
@@ -144,19 +145,9 @@ func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation,
 		co.BaseName = "default"
 	}
 
-	// Process path parameters from path item
-	for _, paramRef := range pathParams {
-		if paramRef == nil || paramRef.Value == nil {
-			continue
-		}
-
-		param := p.parameterToCodegen(paramRef.Value)
-		co.AllParams = append(co.AllParams, param)
-		co.PathParams = append(co.PathParams, param)
-	}
-
-	// Process operation parameters
-	for _, paramRef := range op.Parameters {
+	// The path item's parameters come first, so that deduplicateParams lets an
+	// operation's parameter of the same location and name replace one of them.
+	for _, paramRef := range slices.Concat(pathItemParams, op.Parameters) {
 		if paramRef == nil || paramRef.Value == nil {
 			continue
 		}
@@ -242,6 +233,7 @@ func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation,
 	co.PathParams = deduplicateParams(co.PathParams)
 	co.QueryParams = deduplicateParams(co.QueryParams)
 	co.HeaderParams = deduplicateParams(co.HeaderParams)
+	co.CookieParams = deduplicateParams(co.CookieParams)
 
 	// Rebuild required and optional params from deduplicated allParams
 	co.RequiredParams = nil

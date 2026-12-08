@@ -1,0 +1,64 @@
+openapi: "3.0.0"
+info:
+  title: Path Item Parameters Feature
+  version: 1.0.0
+paths:
+  /items/{itemId}:
+    parameters:
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/pretty"
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: X-Trace
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: session
+        in: cookie
+        required: false
+        schema:
+          type: string
+    get:
+      operationId: getItem
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: session
+          in: cookie
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+    delete:
+      operationId: deleteItem
+      responses:
+        "204":
+          description: deleted
+components:
+  parameters:
+    pretty:
+      name: pretty
+      in: query
+      required: false
+      schema:
+        type: boolean
