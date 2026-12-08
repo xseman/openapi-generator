@@ -1,0 +1,26 @@
+openapi: "3.0.0"
+info:
+  title: JSON Content Parameters Feature
+  version: 1.0.0
+paths:
+  /search:
+    get:
+      operationId: search
+      parameters:
+        - name: X-Filter
+          in: header
+          required: false
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Filter"
+      responses:
+        "204":
+          description: ok
+components:
+  schemas:
+    Filter:
+      type: object
+      properties:
+        city:
+          type: string
