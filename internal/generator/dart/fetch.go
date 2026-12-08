@@ -955,6 +955,12 @@ func (g *FetchGenerator) escapeOperationId(op *codegen.CodegenOperation, taken m
 		}
 	}
 
+	// No Dart identifier starts with a digit: an operationId 123_test is
+	// op123Test, as go-fetch's is Op123Test.
+	if op.Nickname != "" && unicode.IsDigit(rune(op.Nickname[0])) {
+		op.Nickname = "op" + op.Nickname
+	}
+
 	// Dart's own words only: the names the runtime declares are types, which
 	// a method called uploadFile does not hide.
 	if ReservedWords[strings.ToLower(op.Nickname)] || slices.Contains(apiMembers, op.Nickname) {

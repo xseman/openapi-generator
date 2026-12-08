@@ -151,3 +151,13 @@ func TestInlineStruct(t *testing.T) {
 		t.Errorf("inline classes = %v, want TeamUsersAddress, TeamUsers", names)
 	}
 }
+
+// No Dart identifier starts with a digit: an operationId 123_test is op123Test.
+func TestOperationStartingWithDigit(t *testing.T) {
+	g := NewFetchGenerator()
+	ops := g.PostProcessOperations([]*codegen.CodegenOperation{{Nickname: "123Test", Path: "/t"}})
+
+	if got := ops[0].Nickname; got != "op123Test" {
+		t.Errorf("nickname = %q, want op123Test", got)
+	}
+}
