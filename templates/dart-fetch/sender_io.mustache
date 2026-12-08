@@ -74,7 +74,15 @@ class PlatformSender {
     Future<HttpClientResponse> _send(String method, Uri url, Map<String, String> headers, List<int>? bytes, Future<void>? trigger) async {
         final sent = await _client.openUrl(method, url);
         sent.followRedirects = false;
-        headers.forEach(sent.headers.add);
+
+        // dart:io throws on a header value past ASCII; the connection already
+        // open for it would then keep the program from exiting.
+        try {
+            headers.forEach(sent.headers.add);
+        } catch (_) {
+            sent.abort();
+            rethrow;
+        }
 
         // shortcut: the trigger cuts a connection once open, not while it
         // opens; a sender of your own with a connectionTimeout covers a host
