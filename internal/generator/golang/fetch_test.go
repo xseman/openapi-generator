@@ -120,7 +120,7 @@ func TestEnums(t *testing.T) {
 
 	// A property that refers to an enum model takes its type, no copy.
 	want := "Level Opt[Level] `json:\"level,omitzero\"`\nSeverity *Severity `json:\"severity,omitempty\"`\n" +
-		"State *State `json:\"state,omitempty\"`\nRating *Rating `json:\"rating,omitempty\"`"
+		"State *State `json:\"state,omitempty\"`\nRating *Rating `json:\"rating,omitempty\"`\nCity *City `json:\"city,omitempty\"`"
 	if got := fields(ms["Levels"]); got != want {
 		t.Errorf("Levels fields:\n%s\nwant:\n%s", got, want)
 	}
