@@ -286,8 +286,16 @@ func (g *BaseGenerator) ToModelName(name string) string {
 }
 
 // ToApiName converts a tag to an API class name.
+//
+// A tag that starts with a digit (2fa) is prefixed Class, as upstream's
+// sanitizeTag does: no identifier starts with a digit.
 func (g *BaseGenerator) ToApiName(name string) string {
-	return Camelize(SanitizeName(name), false) + g.ApiNameSuffix
+	class := Camelize(SanitizeName(name), false)
+	if class != "" && unicode.IsDigit(rune(class[0])) {
+		class = "Class" + class
+	}
+
+	return class + g.ApiNameSuffix
 }
 
 // ToVarName converts a property name to a variable name.
