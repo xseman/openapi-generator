@@ -476,6 +476,16 @@ export function matrixParam(name: string, value: any, explode: boolean): string 
 }
 
 /**
+ * A header of JSON content: the JSON with every character past ASCII escaped as `\uXXXX`, since a
+ * header value is bytes and fetch throws on a character past Latin-1.
+ */
+export function jsonStringifyForHeader(value: unknown): string {
+    const json = JSON.stringify(value);
+
+    return json.replace(/[\u007f-\uffff]/g, (char) => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0"));
+}
+
+/**
  * The credentials of the basic scheme, as RFC 7617 encodes them: `username:password` in UTF-8, then
  * base64. btoa alone takes only Latin-1 and throws on anything past it.
  */
