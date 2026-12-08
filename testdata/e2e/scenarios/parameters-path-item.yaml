@@ -2,12 +2,12 @@ spec: ../../specs/feature/parameters-path-item.yaml
 cases:
   - name: path item parameters in every location
     op: getItem
-    args: { itemId: a1, pretty: true, limit: 5, X-Trace: t-1, session: s-1 }
+    args: { itemId: a1, pretty: true, limit: 5, X-Trace: t-1, session: 7 }
     request:
       path: /items/a1
       query: { pretty: "true", limit: "5" }
       header: { X-Trace: t-1 }
-      cookie: { session: s-1 }
+      cookie: { session: "7" }
     response: { json: { id: a1 } }
     result: { id: a1 }
   - name: path item parameters left out
@@ -18,6 +18,6 @@ cases:
     result: {}
   - name: second operation of the path item
     op: deleteItem
-    args: { itemId: b2, limit: "x", pretty: false }
-    request: { path: /items/b2, query: { limit: x, pretty: "false" } }
+    args: { itemId: b2, limit: "x", pretty: false, session: s-2 }
+    request: { path: /items/b2, query: { limit: x, pretty: "false" }, cookie: { session: s-2 } }
     response: { status: 204 }

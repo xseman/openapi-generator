@@ -35,12 +35,13 @@ paths:
       operationId: getItem
       parameters:
         - {name: limit, in: query, schema: {type: integer}}
+        - {name: session, in: cookie, schema: {type: integer}}
       responses: {"204": {description: ok}}
 components:
   parameters:
     pretty: {name: pretty, in: query, schema: {type: boolean}}
 `,
-			want: "path=id:string query=pretty:boolean,limit:number header=X-Trace:string cookie=session:string",
+			want: "path=id:string query=pretty:boolean,limit:number header=X-Trace:string cookie=session:number",
 		},
 		{
 			name: "swagger 2.0",

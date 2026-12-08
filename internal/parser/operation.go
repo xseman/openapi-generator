@@ -233,6 +233,7 @@ func (p *Parser) operationToCodegen(path, method string, op *openapi3.Operation,
 	co.PathParams = deduplicateParams(co.PathParams)
 	co.QueryParams = deduplicateParams(co.QueryParams)
 	co.HeaderParams = deduplicateParams(co.HeaderParams)
+	co.CookieParams = deduplicateParams(co.CookieParams)
 
 	// Rebuild required and optional params from deduplicated allParams
 	co.RequiredParams = nil

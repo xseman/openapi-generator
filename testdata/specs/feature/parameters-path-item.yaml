@@ -34,6 +34,11 @@ paths:
           required: false
           schema:
             type: integer
+        - name: session
+          in: cookie
+          required: false
+          schema:
+            type: integer
       responses:
         "200":
           description: ok
