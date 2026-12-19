@@ -49,7 +49,7 @@ jobs:
             - name: Coverage report
               # Release PRs only bump the version and the changelog.
               if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release-please--')
-              uses: xseman/coverage@v0.4.0
+              uses: xseman/coverage@v0.4.1
               with:
                   update-comment-marker: "<!-- coverage-reporter-openapi-generator -->"
                   coverage-artifact-paths: go:coverage.out
