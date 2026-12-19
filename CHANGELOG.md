@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/xseman/openapi-generator/compare/v0.6.1...v0.6.2) (2026-12-19)
+
+
+### Automation
+
+* bump xseman/coverage to v0.4.1 ([#33](https://github.com/xseman/openapi-generator/issues/33)) ([1d5bc1b](https://github.com/xseman/openapi-generator/commit/1d5bc1baaebc2f1f23db75c6084a1e855e0ec6e6))
+
 ## [0.6.1](https://github.com/xseman/openapi-generator/compare/v0.6.0...v0.6.1) (2026-12-19)
 
 
