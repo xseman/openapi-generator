@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/xseman/openapi-generator/compare/v0.6.0...v0.6.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **parser:** mark a parameter that wraps an enum ref as one ([#31](https://github.com/xseman/openapi-generator/issues/31)) ([264154c](https://github.com/xseman/openapi-generator/commit/264154ccb1da5f6b1c3c30b89e90df10332ea67b))
+
 ## [0.6.0](https://github.com/xseman/openapi-generator/compare/v0.5.0...v0.6.0) (2026-12-08)
 
 
