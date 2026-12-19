@@ -65,3 +65,71 @@ components:
 		}
 	}
 }
+
+// TestEnumRefParams marks a parameter and a form field that refer to an enum
+// model as an enum ref, through `allOf: [$ref]` too: without the mark
+// typescript-fetch takes the wrapper for an object and sends no value.
+func TestEnumRefParams(t *testing.T) {
+	spec := []byte(`
+openapi: 3.0.0
+info:
+  title: Enum ref parameters
+  version: 1.0.0
+paths:
+  /items/{window}:
+    post:
+      operationId: listItems
+      parameters:
+        - name: window
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Window'
+        - name: created
+          in: query
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Window'
+            default: 6
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                since:
+                  allOf:
+                    - $ref: '#/components/schemas/Window'
+      responses:
+        '204':
+          description: ok
+components:
+  schemas:
+    Window:
+      type: integer
+      enum: [1, 3, 6]
+`)
+
+	p := NewParser()
+
+	p.SkipValidation = true
+	if err := p.LoadFromData(spec); err != nil {
+		t.Fatalf("LoadFromData: %v", err)
+	}
+
+	ops, err := p.GetOperations()
+	if err != nil {
+		t.Fatalf("GetOperations: %v", err)
+	}
+
+	op := ops["default"][0]
+	if len(op.AllParams) != 3 {
+		t.Fatalf("AllParams = %d, want 3", len(op.AllParams))
+	}
+
+	for _, param := range op.AllParams {
+		if !param.IsEnumRef {
+			t.Errorf("%s.IsEnumRef = false, want true", param.BaseName)
+		}
+	}
+}
