@@ -77,6 +77,7 @@ func (p *Parser) parameterToCodegen(param *openapi3.Parameter) *codegen.CodegenP
 		cp.IsDateTime = prop.IsDateTime
 		cp.IsDateTimeType = prop.IsDateTimeType
 		cp.IsEnum = prop.IsEnum
+		cp.IsEnumRef = prop.IsEnumRef
 		cp.IsPrimitiveType = prop.IsPrimitiveType
 		cp.IsModel = prop.IsModel
 		cp.IsContainer = prop.IsContainer

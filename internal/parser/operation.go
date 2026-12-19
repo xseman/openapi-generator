@@ -302,6 +302,7 @@ func (p *Parser) addFormParams(co *codegen.CodegenOperation, schema *openapi3.Sc
 			IsDateTime:           prop.IsDateTime,
 			IsDateTimeType:       prop.IsDateTimeType,
 			IsEnum:               prop.IsEnum,
+			IsEnumRef:            prop.IsEnumRef,
 			IsNullable:           prop.IsNullable,
 			Items:                prop.Items,
 			AllowableValues:      prop.AllowableValues,
